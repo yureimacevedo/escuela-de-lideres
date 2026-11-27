@@ -1637,7 +1637,7 @@ function Sidebar(p){
   var u=p.usuario,esA=u.rol==="admin",esG=u.rol==="gerente";
   function ni(icon,label,id){return React.createElement(NavItem,{key:id,icon:icon,label:label,activo:p.pag===id,onClick:function(){p.setPag(id);}});}
   var items=[ni("\uD83C\uDFE0","Inicio","inicio")];
-  if(esA){items.push(React.createElement("div",{key:"sg",className:"nav-section"},"Gestion"));items.push(ni("\uD83C\uDFE2","Empresas","empresas"));items.push(ni("\uD83D\uDC65","Grupos","grupos"));items.push(ni("\uD83D\uDC64","Usuarios","usuarios"));items.push(React.createElement("div",{key:"sp",className:"nav-section"},"Programa"));items.push(ni("\uD83D\uDCDA","Sesiones","sesiones"));items.push(ni("\uD83D\uDCCB","Asignaciones","asignaciones"));items.push(ni("\u2705","Habitos","habitos-admin"));items.push(React.createElement("div",{key:"sr",className:"nav-section"},"Reportes"));items.push(ni("\uD83D\uDCCA","Reportes","reportes"));items.push(ni("\uD83D\uDCDD","Notas y retro","notas-coach"));items.push(ni("\uD83D\uDD0D","Seguimiento","seguimiento"));items.push(ni("\uD83C\uDFAF","Compromisos","compromisos-coach"));}
+  if(esA){items.push(React.createElement("div",{key:"sg",className:"nav-section"},"Gestion"));items.push(ni("\uD83C\uDFE2","Empresas","empresas"));items.push(ni("\uD83D\uDC65","Grupos","grupos"));items.push(ni("\uD83D\uDC64","Usuarios","usuarios"));items.push(React.createElement("div",{key:"sp",className:"nav-section"},"Programa"));items.push(ni("\uD83D\uDCDA","Sesiones","sesiones"));items.push(ni("\uD83D\uDCCB","Asignaciones","asignaciones"));items.push(ni("\u2705","Habitos","habitos-admin"));items.push(React.createElement("div",{key:"sr",className:"nav-section"},"Reportes"));items.push(ni("\uD83D\uDCCA","Reportes","reportes"));items.push(ni("\uD83D\uDCDD","Notas y retro","notas-coach"));items.push(ni("\uD83D\uDD0D","Seguimiento","seguimiento"));items.push(ni("\uD83C\uDFAF","Compromisos","compromisos-coach"));items.push(ni("\uD83D\uDDF3","Encuestas de equipo","encuestas"));}
   if(esG){items.push(React.createElement("div",{key:"se",className:"nav-section"},"Mi empresa"));items.push(ni("\uD83D\uDC65","Mis equipos","mi-grupo"));items.push(ni("\uD83D\uDCCA","Reportes","reportes"));if(u.esLider){items.push(React.createElement("div",{key:"sl",className:"nav-section"},"Mi proceso"));items.push(ni("\uD83D\uDCD6","Mis sesiones","mis-sesiones"));items.push(ni("\u2705","Mis h\u00E1bitos","mis-habitos"));items.push(ni("\uD83C\uDFAF","Mis compromisos","mis-compromisos"));items.push(ni("\uD83D\uDCCA","Mi progreso","mi-progreso"));}}
   if(!esA&&!esG){items.push(React.createElement("div",{key:"sm",className:"nav-section"},"Mi proceso"));items.push(ni("\uD83D\uDCD6","Mis sesiones","mis-sesiones"));items.push(ni("\u2705","Mis habitos","mis-habitos"));items.push(ni("\uD83D\uDCCB","Mis compromisos","mis-compromisos"));items.push(ni("\uD83D\uDCCA","Mi progreso","mi-progreso"));}
   return React.createElement("div",{className:"sidebar "+(p.open?"open":"")},
@@ -4200,6 +4200,466 @@ function PagCompromisosCoach(p){
   );
 }
 
+/* ===================================================================
+   ENCUESTAS DE EQUIPO — modulo independiente
+   Colecciones propias: el_encuestas, el_encuestas_resp
+   La responden los colaboradores SIN iniciar sesion (enlace ?encuesta=ID)
+   Solo el coach (rol admin) ve resultados.
+   =================================================================== */
+var eh=React.createElement;
+var ENC_OP_FREC=["Nunca","Pocas veces","Casi siempre","Siempre"];
+var ENC_OP_CAMBIO=["Empeoró","Sigue igual","Mejoró un poco","Mejoró bastante"];
+var ENC_AREAS_BASE=["Talento Humano","Auditoría","Contabilidad","Cartera","Crédito","T.I.","Mercadeo"];
+var ENC_INTRO_BASE="En mayo nos contaste cómo vivías el liderazgo y el ambiente de tu equipo. Hoy queremos saber qué ha cambiado. La encuesta es anónima, toma unos 10 minutos y los resultados se presentan agrupados.\n\nCuando preguntemos por \"tu líder\", piensa en tu jefe inmediato: el director o directora de tu área.";
+
+function encPlantillaCierre(){
+  var pr=[];
+  function add(bloque,sub,dim,opciones,fav,textos){
+    textos.forEach(function(t){pr.push({id:bloque+(pr.filter(function(x){return x.bloque===bloque;}).length+1),bloque:bloque,sub:sub,dim:dim,texto:t,opciones:opciones,fav:fav});});
+  }
+  add("A","Sobre tu líder","lider",ENC_OP_FREC,2,[
+    "Puedo acudir a mi líder con tranquilidad cuando lo necesito.",
+    "Mi líder reconoce mi trabajo y mis logros de forma concreta.",
+    "Mi líder tiene en cuenta mi opinión en las decisiones que afectan mi trabajo.",
+    "Mi líder apoya mi aprendizaje y mi crecimiento.",
+    "Cuando cometo un error, mi líder lo trata como una oportunidad de aprender.",
+    "Tengo claras mis metas y lo que se espera de mí.",
+    "Puedo expresar desacuerdos o ideas distintas sin temor.",
+    "Tengo conversaciones uno a uno con mi líder sobre mi trabajo y mi desarrollo.",
+    "Mi líder escucha y tiene en cuenta la retroalimentación que le damos."
+  ]);
+  add("A","Sobre tu equipo","equipo",ENC_OP_FREC,2,[
+    "En mi equipo la información circula de forma clara y a tiempo.",
+    "El ambiente de trabajo en mi área es agradable.",
+    "En mi equipo tenemos claro para qué trabajamos y hacia dónde vamos.",
+    "En mi equipo nos apoyamos para sacar adelante el trabajo.",
+    "En mi equipo se respetan las diferencias de opinión y de forma de ser."
+  ]);
+  add("B","","cambio",ENC_OP_CAMBIO,2,[
+    "El reconocimiento que recibes por tu trabajo.",
+    "La claridad sobre tus metas y lo que se espera de ti.",
+    "La cercanía y disponibilidad de tu líder.",
+    "Tu participación en las decisiones que afectan tu trabajo.",
+    "La comunicación dentro de tu equipo.",
+    "El trabajo colaborativo con otras áreas.",
+    "El ambiente de trabajo en tu área."
+  ]);
+  add("C","","hechos",["Ninguna","Una sola vez","Cerca de una al mes","Más de una al mes"],2,["En los últimos tres meses, ¿con qué frecuencia tuviste una conversación uno a uno con tu líder?"]);
+  add("C","","hechos",["No","Sí, una vez","Sí, varias veces"],1,["En el último mes, ¿tu líder te reconoció un logro o aporte concreto?"]);
+  add("C","","hechos",["No hay metas visibles","Existen pero no se revisan","Se revisan de vez en cuando","Se revisan cada mes"],2,["¿Tu equipo tiene metas visibles que se revisan?"]);
+  add("C","","hechos",["No he notado cambios","Algunos cambios","Cambios claros"],1,["En los últimos meses, ¿has notado que tu líder hace algo distinto en la forma de dirigir al equipo?"]);
+  return {
+    previa:{texto:"¿Respondiste la encuesta de mayo?",opciones:["Sí","No","No recuerdo"]},
+    bloques:[
+      {id:"A",titulo:"A. Cómo estamos hoy",instr:"Indica con qué frecuencia ocurre cada situación."},
+      {id:"B",titulo:"B. Qué ha cambiado desde mayo",instr:"Para cada aspecto, indica cómo está hoy frente a mayo."},
+      {id:"C",titulo:"C. Lo que pasó en los últimos meses",instr:""}
+    ],
+    preguntas:pr,
+    abiertas:[
+      {id:"O1",texto:"¿Cuál es el cambio más importante que has notado en tu líder o en tu equipo desde mayo? Cuéntanos un ejemplo."},
+      {id:"O2",texto:"¿Qué sigue pendiente o qué cambiarías hoy en tu equipo o en la forma como te lideran?"},
+      {id:"O3",texto:"¿Qué está haciendo bien tu líder que debería mantener?"}
+    ]
+  };
+}
+
+var ENC_CSS=".enc-pub{min-height:100vh;background:var(--crema)}"+
+".enc-head{background:linear-gradient(145deg,#1a3a2a 0%,#2D6A4F 60%,#40916C 100%);color:#fff;padding:30px 20px 26px;text-align:center}"+
+".enc-head h1{font-family:Georgia,'Times New Roman',serif;font-size:25px;font-weight:400;line-height:1.25}"+
+".enc-head .sub{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-top:6px}"+
+".enc-cont{max-width:720px;margin:0 auto;padding:18px 14px 96px}"+
+".enc-q{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--sombra);border:2px solid transparent}"+
+".enc-q.falta{border-color:var(--rojo)}"+
+".enc-q-t{font-size:15px;line-height:1.45;margin-bottom:12px;font-weight:500}"+
+".enc-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}"+
+".enc-op{border:1.5px solid var(--gris-cl);background:#fff;border-radius:10px;padding:11px 8px;font-size:14px;cursor:pointer;color:var(--carbon);font-family:inherit;line-height:1.25}"+
+".enc-op.sel{background:var(--verde);border-color:var(--verde);color:#fff;font-weight:600}"+
+".enc-bloque{font-family:Georgia,'Times New Roman',serif;font-size:21px;color:var(--verde);margin:28px 0 6px}"+
+".enc-instr{font-size:13.5px;color:var(--gris);margin-bottom:12px;line-height:1.5}"+
+".enc-sub{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dorado);font-weight:700;margin:18px 0 8px}"+
+".enc-ta{width:100%;min-height:96px;border:1.5px solid var(--gris-cl);border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;resize:vertical}"+
+".enc-sel{width:100%;border:1.5px solid var(--gris-cl);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff}"+
+".enc-prog{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--gris-cl);padding:10px 16px;z-index:50}"+
+".enc-prog-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--gris)}"+
+".enc-fin{max-width:520px;margin:60px auto;background:#fff;border-radius:16px;padding:36px 26px;text-align:center;box-shadow:var(--sombra)}"+
+".enc-fila{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 54px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--gris-cl);font-size:13.5px;line-height:1.4}"+
+".enc-fila:last-child{border-bottom:none}"+
+".enc-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--gris-cl)}"+
+".enc-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
+".enc-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--gris);margin-bottom:10px}"+
+".enc-ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
+".enc-cita{background:var(--crema);border-left:3px solid var(--verde-cl);border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}"+
+".enc-link{flex:1;min-width:0;border:1px solid var(--gris-cl);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--gris);background:var(--crema)}"+
+"@media(max-width:768px){.enc-fila{grid-template-columns:1fr 54px}.enc-fila .enc-txt{grid-column:1 / -1}}"+
+"@media print{.no-print{display:none!important}.main{margin:0;padding:0}.sidebar{display:none}.menu-toggle{display:none}.tarjeta{break-inside:avoid}}";
+
+function encColores(n){
+  if(n===3)return [["#C2410C","#fff"],["#95D5B2","#1A1A1A"],["#2D6A4F","#fff"]];
+  return [["#C2410C","#fff"],["#FDBA74","#1A1A1A"],["#95D5B2","#1A1A1A"],["#2D6A4F","#fff"]];
+}
+function encUrl(id){return window.location.origin+window.location.pathname+"?encuesta="+id;}
+function encIdDeUrl(){
+  try{return new URLSearchParams(window.location.search).get("encuesta")||"";}catch(e){return "";}
+}
+
+/* ---------- Pagina publica (sin inicio de sesion) ---------- */
+function EncuestaPublica(p){
+  var id=p.id;
+  var s1=_useState(null),enc=s1[0],setEnc=s1[1];
+  var s2=_useState("cargando"),estado=s2[0],setEstado=s2[1];
+  var s3=_useState({}),r=s3[0],setR=s3[1];
+  var s4=_useState({}),ab=s4[0],setAb=s4[1];
+  var s5=_useState(""),area=s5[0],setArea=s5[1];
+  var s6=_useState(null),previa=s6[0],setPrevia=s6[1];
+  var s7=_useState(false),intento=s7[0],setIntento=s7[1];
+  var s8=_useState(false),busy=s8[0],setBusy=s8[1];
+  var s9=_useState(""),err=s9[0],setErr=s9[1];
+  var clave="el_enc_ok_"+id;
+  _useEffect(function(){
+    document.title="Encuesta de equipo";
+    var ya=false;try{ya=!!window.localStorage.getItem(clave);}catch(e){}
+    if(ya){setEstado("ya");return;}
+    db.collection("el_encuestas").doc(id).get().then(function(s){
+      if(!s.exists){setEstado("noexiste");return;}
+      var d=Object.assign({id:s.id},s.data());
+      setEnc(d);setEstado(d.activa?"form":"cerrada");
+    }).catch(function(e){console.error(e);setEstado("noexiste");});
+  },[id]);
+
+  function aviso(icono,titulo,txt){
+    return eh("div",{className:"enc-pub"},eh("style",null,ENC_CSS),
+      eh("div",{className:"enc-head"},eh("h1",null,enc&&enc.titulo?enc.titulo:"Encuesta de equipo"),eh("div",{className:"sub"},"Escuela de Líderes")),
+      eh("div",{style:{padding:"0 14px"}},eh("div",{className:"enc-fin"},
+        eh("div",{style:{fontSize:46,marginBottom:12}},icono),
+        eh("div",{style:{fontFamily:"Georgia,serif",fontSize:22,color:"var(--verde)",marginBottom:10}},titulo),
+        eh("div",{style:{color:"var(--gris)",fontSize:15,lineHeight:1.55}},txt)
+      ))
+    );
+  }
+  if(estado==="cargando")return eh("div",{className:"carga-full"},eh("div",{className:"spinner"}));
+  if(estado==="noexiste")return aviso("🔍","Encuesta no disponible","El enlace no es válido o la encuesta ya no existe. Pide el enlace actualizado a quien te lo compartió.");
+  if(estado==="cerrada")return aviso("🔒","Encuesta cerrada","Esta encuesta ya no está recibiendo respuestas. Gracias por tu interés.");
+  if(estado==="ya")return aviso("✅","Ya respondiste","Tu respuesta quedó registrada desde este dispositivo. Gracias por participar.");
+  if(estado==="enviada")return aviso("🌱","¡Gracias!","Tu respuesta fue enviada de forma anónima. Lo que nos cuentas ayuda a seguir fortaleciendo el liderazgo en tu equipo.");
+
+  var c=enc.cuestionario||encPlantillaCierre();
+  var areas=enc.areas||[];
+  var total=c.preguntas.length+2;
+  var hechas=c.preguntas.filter(function(q){return typeof r[q.id]==="number";}).length+(area?1:0)+(previa!==null?1:0);
+
+  function opciones(q,valor,onSel){
+    return eh("div",{className:"enc-ops"},q.opciones.map(function(o,i){
+      return eh("button",{key:i,type:"button",className:"enc-op"+(valor===i?" sel":""),"aria-pressed":valor===i,onClick:function(){onSel(i);}},o);
+    }));
+  }
+  function enviar(){
+    setErr("");setIntento(true);
+    if(hechas<total){
+      setErr("Faltan "+(total-hechas)+" pregunta(s) por responder. Están marcadas en rojo.");
+      setTimeout(function(){var el=document.querySelector(".enc-q.falta");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});},50);
+      return;
+    }
+    var abL={};c.abiertas.forEach(function(q){var t=(ab[q.id]||"").trim().slice(0,2000);if(t)abL[q.id]=t;});
+    setBusy(true);
+    db.collection("el_encuestas_resp").add({encuestaId:id,area:area,previa:previa,r:r,ab:abL,creadoEn:FSV.serverTimestamp()}).then(function(){
+      try{window.localStorage.setItem(clave,"1");}catch(e){}
+      setEstado("enviada");window.scrollTo(0,0);
+    }).catch(function(e){console.error(e);setBusy(false);setErr("No se pudo enviar la respuesta. Revisa tu conexión e inténtalo de nuevo.");});
+  }
+
+  var cuerpo=[];
+  cuerpo.push(eh("div",{key:"intro",className:"enc-q",style:{fontSize:15,lineHeight:1.6,whiteSpace:"pre-wrap"}},enc.intro||""));
+  cuerpo.push(eh("div",{key:"hd",className:"enc-bloque"},"Datos"));
+  cuerpo.push(eh("div",{key:"area",className:"enc-q"+(intento&&!area?" falta":"")},
+    eh("div",{className:"enc-q-t"},"¿A qué área perteneces?"),
+    eh("select",{className:"enc-sel",value:area,onChange:function(e){setArea(e.target.value);}},
+      eh("option",{value:""},"Selecciona tu área"),
+      areas.map(function(a){return eh("option",{key:a.nombre,value:a.nombre},a.nombre);})
+    )
+  ));
+  if(c.previa)cuerpo.push(eh("div",{key:"previa",className:"enc-q"+(intento&&previa===null?" falta":"")},
+    eh("div",{className:"enc-q-t"},c.previa.texto),opciones(c.previa,previa,setPrevia)));
+  c.bloques.forEach(function(b){
+    cuerpo.push(eh("div",{key:"b"+b.id,className:"enc-bloque"},b.titulo));
+    if(b.instr)cuerpo.push(eh("div",{key:"i"+b.id,className:"enc-instr"},b.instr));
+    var subAnt=null,n=0;
+    c.preguntas.filter(function(q){return q.bloque===b.id;}).forEach(function(q){
+      if(q.sub&&q.sub!==subAnt){cuerpo.push(eh("div",{key:"s"+q.id,className:"enc-sub"},q.sub));subAnt=q.sub;}
+      n++;
+      cuerpo.push(eh("div",{key:q.id,className:"enc-q"+(intento&&typeof r[q.id]!=="number"?" falta":"")},
+        eh("div",{className:"enc-q-t"},n+". "+q.texto),
+        opciones(q,r[q.id],function(i){setR(function(prev){var o=Object.assign({},prev);o[q.id]=i;return o;});})
+      ));
+    });
+  });
+  cuerpo.push(eh("div",{key:"ha",className:"enc-bloque"},"Preguntas abiertas"));
+  cuerpo.push(eh("div",{key:"ia",className:"enc-instr"},"Son opcionales, pero tu respuesta nos ayuda mucho. Evita escribir nombres o datos que te identifiquen."));
+  c.abiertas.forEach(function(q,i){
+    cuerpo.push(eh("div",{key:q.id,className:"enc-q"},
+      eh("div",{className:"enc-q-t"},(i+1)+". "+q.texto),
+      eh("textarea",{className:"enc-ta",maxLength:2000,value:ab[q.id]||"",onChange:function(e){var v=e.target.value;setAb(function(prev){var o=Object.assign({},prev);o[q.id]=v;return o;});}})
+    ));
+  });
+  cuerpo.push(eh(Msg,{key:"err",txt:err}));
+  cuerpo.push(eh("button",{key:"env",className:"btn btn-primary",style:{width:"100%",padding:"14px",fontSize:16,marginTop:6},disabled:busy,onClick:enviar},busy?"Enviando...":"Enviar mis respuestas"));
+  cuerpo.push(eh("div",{key:"anon",style:{textAlign:"center",fontSize:12,color:"var(--gris)",marginTop:12}},"🔒 No se guarda tu nombre, correo ni ningún dato que te identifique."));
+
+  return eh("div",{className:"enc-pub"},eh("style",null,ENC_CSS),
+    eh("div",{className:"enc-head"},eh("h1",null,enc.titulo||"Encuesta de equipo"),eh("div",{className:"sub"},"Encuesta anónima")),
+    eh("div",{className:"enc-cont"},cuerpo),
+    eh("div",{className:"enc-prog"},eh("div",{className:"enc-prog-in"},
+      eh("span",null,hechas+" de "+total),
+      eh("div",{className:"barra-wrap",style:{flex:1,margin:0}},eh("div",{className:"barra-fill",style:{width:Math.round(hechas*100/total)+"%"}}))
+    ))
+  );
+}
+
+/* ---------- Calculos ---------- */
+function encPctFav(resps,qs){
+  var n=0,f=0;
+  resps.forEach(function(x){qs.forEach(function(q){var v=x.r?x.r[q.id]:undefined;if(typeof v==="number"){n++;if(v>=q.fav)f++;}});});
+  return n?Math.round(f*100/n):null;
+}
+function encDist(resps,q){
+  var d=q.opciones.map(function(){return 0;}),n=0;
+  resps.forEach(function(x){var v=x.r?x.r[q.id]:undefined;if(typeof v==="number"&&v<d.length){d[v]++;n++;}});
+  return {d:d,n:n};
+}
+function encBadge(v){
+  if(v===null)return eh("span",{className:"badge badge-gris"},"—");
+  return eh("span",{className:"badge "+(v>=75?"badge-verde":v>=50?"badge-dorado":"badge-rojo")},v+"%");
+}
+function encFecha(x){
+  try{var d=x.creadoEn&&x.creadoEn.toDate?x.creadoEn.toDate():null;if(!d)return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}catch(e){return "";}
+}
+function encExportarCSV(enc,c,resps){
+  function cel(v){v=v===undefined||v===null?"":String(v);return '"'+v.replace(/"/g,'""').replace(/\r?\n/g," ")+'"';}
+  var lider={};(enc.areas||[]).forEach(function(a){lider[a.nombre]=a.liderNombre||"";});
+  var cab=["Fecha","Área","Líder",c.previa?c.previa.texto:"Previa"];
+  c.preguntas.forEach(function(q){cab.push(q.id+". "+q.texto);});
+  c.abiertas.forEach(function(q){cab.push(q.texto);});
+  var filas=[cab.map(cel).join(";")];
+  resps.forEach(function(x){
+    var f=[encFecha(x),x.area,lider[x.area]||"",c.previa&&typeof x.previa==="number"?c.previa.opciones[x.previa]:""];
+    c.preguntas.forEach(function(q){var v=x.r?x.r[q.id]:undefined;f.push(typeof v==="number"?q.opciones[v]:"");});
+    c.abiertas.forEach(function(q){f.push(x.ab?x.ab[q.id]:"");});
+    filas.push(f.map(cel).join(";"));
+  });
+  var blob=new Blob(["﻿"+filas.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="encuesta-"+(enc.titulo||"equipo").replace(/[^A-Za-z0-9À-ſ]+/g,"-")+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+
+/* ---------- Dashboard de resultados (solo coach) ---------- */
+function EncBarras(p){
+  var qs=p.preguntas,resps=p.resps;
+  if(qs.length===0)return null;
+  return eh("div",null,qs.map(function(q,i){
+    var di=encDist(resps,q),col=encColores(q.opciones.length),fav=encPctFav(resps,[q]);
+    return eh("div",{key:q.id,className:"enc-fila"},
+      eh("div",{className:"enc-txt"},(p.numerar?(i+1)+". ":"")+q.texto,
+        p.leyendaPropia?eh("div",{className:"enc-ley",style:{margin:"6px 0 0"}},q.opciones.map(function(o,k){return eh("span",{key:k},eh("i",{style:{background:col[k][0]}}),o+" ("+di.d[k]+")");})):null),
+      eh("div",{className:"enc-bar",title:q.opciones.map(function(o,k){return o+": "+di.d[k];}).join(" · ")},
+        di.n===0?null:di.d.map(function(v,k){
+          var w=v*100/di.n;if(w===0)return null;
+          return eh("div",{key:k,className:"enc-seg",style:{width:w+"%",background:col[k][0],color:col[k][1]}},w>=9?Math.round(w)+"%":"");
+        })
+      ),
+      eh("div",{style:{textAlign:"right"}},encBadge(fav))
+    );
+  }));
+}
+function EncLeyenda(p){
+  var col=encColores(p.opciones.length);
+  return eh("div",{className:"enc-ley"},p.opciones.map(function(o,k){return eh("span",{key:k},eh("i",{style:{background:col[k][0]}}),o);}));
+}
+
+function EncResultados(p){
+  var enc=p.enc;
+  var rr=useCol("el_encuestas_resp",[["encuestaId","==",enc.id]]);
+  var sa=_useState(""),areaSel=sa[0],setAreaSel=sa[1];
+  if(!rr.listo)return eh(Spin,null);
+  var c=enc.cuestionario||encPlantillaCierre();
+  var todas=rr.docs,areas=enc.areas||[];
+  var resps=areaSel?todas.filter(function(x){return x.area===areaSel;}):todas;
+  var qL=c.preguntas.filter(function(q){return q.dim==="lider";});
+  var qE=c.preguntas.filter(function(q){return q.dim==="equipo";});
+  var qB=c.preguntas.filter(function(q){return q.dim==="cambio";});
+  var qC=c.preguntas.filter(function(q){return q.dim==="hechos";});
+  function stat(v,label){return eh("div",{className:"stat-card"},eh("div",{className:"stat-num"},v===null?"—":v),eh("div",{className:"stat-label"},label));}
+  function pct(v){return v===null?null:v+"%";}
+  var liderSel="";areas.forEach(function(a){if(a.nombre===areaSel)liderSel=a.liderNombre||"";});
+  var prevD=c.previa?c.previa.opciones.map(function(o,i){return o+": "+resps.filter(function(x){return x.previa===i;}).length;}).join(" · "):"";
+
+  return eh("div",null,
+    eh("style",null,ENC_CSS),
+    eh("div",{className:"topbar no-print"},
+      eh("div",null,eh("div",{className:"page-title"},"Resultados"),eh("div",{className:"page-sub"},enc.titulo)),
+      eh("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+        eh("button",{className:"btn btn-secondary",onClick:p.onVolver},"← Volver"),
+        eh("button",{className:"btn btn-ghost",disabled:todas.length===0,onClick:function(){encExportarCSV(enc,c,resps);}},"Descargar Excel (CSV)"),
+        eh("button",{className:"btn btn-primary",onClick:function(){window.print();}},"🖨 Imprimir / PDF")
+      )
+    ),
+    eh("div",{className:"tarjeta no-print"},
+      eh("div",{className:"campo",style:{marginBottom:0}},eh("label",null,"Ver resultados de"),
+        eh("select",{value:areaSel,onChange:function(e){setAreaSel(e.target.value);}},
+          eh("option",{value:""},"Todas las áreas"),
+          areas.map(function(a){return eh("option",{key:a.nombre,value:a.nombre},a.nombre+(a.liderNombre?" — "+a.liderNombre:""));})
+        )
+      )
+    ),
+    eh("div",{style:{margin:"4px 0 14px"}},
+      eh("div",{style:{fontFamily:"Georgia,serif",fontSize:20,color:"var(--verde)"}},enc.titulo+" · "+(areaSel||"Todas las áreas")),
+      eh("div",{style:{fontSize:13,color:"var(--gris)",marginTop:2}},(liderSel?"Líder: "+liderSel+" · ":"")+resps.length+" respuesta(s)"+(prevD?" · Encuesta anterior — "+prevD:""))
+    ),
+    todas.length===0?eh("div",{className:"tarjeta"},eh("div",{className:"vacio"},"Aún no hay respuestas. Comparte el enlace con los equipos.")):
+    eh("div",null,
+      eh("div",{className:"stats-grid"},
+        stat(resps.length,"Respuestas"),
+        stat(pct(encPctFav(resps,qL)),"Liderazgo (favorable)"),
+        stat(pct(encPctFav(resps,qE)),"Equipo (favorable)"),
+        stat(pct(encPctFav(resps,qB)),"Percibe mejora")
+      ),
+      eh("div",{style:{fontSize:12,color:"var(--gris)",margin:"-4px 0 16px",lineHeight:1.5}},"Favorable = respuestas \"Casi siempre\" o \"Siempre\". Percibe mejora = \"Mejoró un poco\" o \"Mejoró bastante\". El porcentaje a la derecha de cada pregunta es su resultado favorable."),
+      areaSel?null:eh("div",{className:"tarjeta"},
+        eh("div",{className:"tarjeta-titulo"},"Comparativo por área y líder"),
+        eh("div",{style:{overflowX:"auto"}},eh("table",{className:"tabla"},
+          eh("thead",null,eh("tr",null,eh("th",null,"Área"),eh("th",null,"Líder"),eh("th",null,"Respuestas"),eh("th",null,"Liderazgo"),eh("th",null,"Equipo"),eh("th",null,"Mejora"))),
+          eh("tbody",null,areas.map(function(a){
+            var ra=todas.filter(function(x){return x.area===a.nombre;});
+            return eh("tr",{key:a.nombre,style:{cursor:"pointer"},onClick:function(){setAreaSel(a.nombre);}},
+              eh("td",null,eh("strong",null,a.nombre)),eh("td",null,a.liderNombre||"—"),eh("td",null,ra.length),
+              eh("td",null,encBadge(encPctFav(ra,qL))),eh("td",null,encBadge(encPctFav(ra,qE))),eh("td",null,encBadge(encPctFav(ra,qB))));
+          }))
+        ))
+      ),
+      resps.length===0?eh("div",{className:"tarjeta"},eh("div",{className:"vacio"},"Esta área aún no tiene respuestas.")):eh("div",null,
+        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"A. Cómo estamos hoy — Sobre el líder"),eh(EncLeyenda,{opciones:ENC_OP_FREC}),eh(EncBarras,{preguntas:qL,resps:resps,numerar:true})),
+        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"A. Cómo estamos hoy — Sobre el equipo"),eh(EncLeyenda,{opciones:ENC_OP_FREC}),eh(EncBarras,{preguntas:qE,resps:resps,numerar:true})),
+        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"B. Qué ha cambiado desde mayo"),eh(EncLeyenda,{opciones:ENC_OP_CAMBIO}),eh(EncBarras,{preguntas:qB,resps:resps,numerar:true})),
+        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"C. Lo que pasó en los últimos meses"),eh(EncBarras,{preguntas:qC,resps:resps,numerar:true,leyendaPropia:true})),
+        c.abiertas.map(function(q){
+          var txt=resps.filter(function(x){return x.ab&&x.ab[q.id];});
+          return eh("div",{key:q.id,className:"tarjeta"},
+            eh("div",{className:"tarjeta-titulo"},q.texto),
+            txt.length===0?eh("div",{className:"vacio"},"Sin comentarios"):txt.map(function(x){
+              return eh("div",{key:x.id,className:"enc-cita"},x.ab[q.id],areaSel?null:eh("div",{style:{fontSize:11,color:"var(--gris)",marginTop:4}},x.area));
+            })
+          );
+        })
+      )
+    )
+  );
+}
+
+/* ---------- Gestion de encuestas (solo coach) ---------- */
+function FormEncuesta(p){
+  var ini=p.inicial||{};
+  var sf=_useState({
+    titulo:ini.titulo||"Encuesta de cierre "+new Date().getFullYear(),
+    empresaId:ini.empresaId||"",
+    intro:ini.intro!==undefined?ini.intro:ENC_INTRO_BASE,
+    areas:ini.areas?ini.areas.map(function(a){return Object.assign({},a);}):ENC_AREAS_BASE.map(function(n){return {nombre:n,liderUid:"",liderNombre:""};})
+  }),f=sf[0],setF=sf[1];
+  var se=_useState(""),err=se[0],setErr=se[1];
+  var sb=_useState(false),busy=sb[0],setBusy=sb[1];
+  function set(k,v){setF(function(o){var n=Object.assign({},o);n[k]=v;return n;});}
+  function setA(i,cambios){setF(function(o){var n=Object.assign({},o);n.areas=o.areas.map(function(a,k){return k===i?Object.assign({},a,cambios):a;});return n;});}
+  var lideres=p.usuarios.filter(function(u){return u.rol!=="admin"&&(!f.empresaId||u.empresaId===f.empresaId);}).sort(function(a,b){return (a.nombre||"").localeCompare(b.nombre||"");});
+  function ok(){
+    var areas=f.areas.map(function(a){return {nombre:(a.nombre||"").trim(),liderUid:a.liderUid||"",liderNombre:a.liderNombre||""};}).filter(function(a){return a.nombre;});
+    var nombres=areas.map(function(a){return a.nombre.toLowerCase();});
+    if(!f.titulo.trim()){setErr("El título es obligatorio");return;}
+    if(areas.length===0){setErr("Agrega al menos un área");return;}
+    if(nombres.some(function(n,i){return nombres.indexOf(n)!==i;})){setErr("Hay áreas con el mismo nombre");return;}
+    var d={titulo:f.titulo.trim(),empresaId:f.empresaId,intro:f.intro,areas:areas};
+    if(!p.inicial){d.activa=true;d.cuestionario=encPlantillaCierre();}
+    setBusy(true);
+    p.crud.guardar(d,p.inicial?p.inicial.id:null).then(p.onClose).catch(function(e){setErr(e.message);setBusy(false);});
+  }
+  return eh(FormBase,{titulo:p.inicial?"Editar encuesta":"Nueva encuesta",err:err,busy:busy,onOk:ok,onClose:p.onClose},
+    eh("div",{className:"campo"},eh("label",null,"Título *"),eh("input",{value:f.titulo,onChange:function(e){set("titulo",e.target.value);}})),
+    eh("div",{className:"campo"},eh("label",null,"Empresa"),eh("select",{value:f.empresaId,onChange:function(e){set("empresaId",e.target.value);}},
+      eh("option",{value:""},"— Selecciona —"),p.empresas.map(function(e){return eh("option",{key:e.id,value:e.id},e.nombre);}))),
+    eh("div",{className:"campo"},eh("label",null,"Presentación (lo primero que lee el colaborador)"),eh("textarea",{value:f.intro,style:{minHeight:130},onChange:function(e){set("intro",e.target.value);}})),
+    eh("div",{className:"campo"},eh("label",null,"Áreas y líder de cada una"),
+      f.areas.map(function(a,i){
+        return eh("div",{key:i,style:{display:"flex",gap:6,marginBottom:6}},
+          eh("input",{value:a.nombre,placeholder:"Área",style:{flex:1,minWidth:0},onChange:function(e){setA(i,{nombre:e.target.value});}}),
+          eh("select",{value:a.liderUid||"",style:{flex:1,minWidth:0},onChange:function(e){var uid=e.target.value,u=null;lideres.forEach(function(x){if(x.id===uid)u=x;});setA(i,{liderUid:uid,liderNombre:u?u.nombre:""});}},
+            eh("option",{value:""},"— Líder —"),
+            lideres.map(function(u){return eh("option",{key:u.id,value:u.id},u.nombre);})
+          ),
+          eh("button",{type:"button",className:"btn btn-secondary btn-sm",title:"Quitar área",onClick:function(){setF(function(o){var n=Object.assign({},o);n.areas=o.areas.filter(function(_,k){return k!==i;});return n;});}},"✕")
+        );
+      }),
+      eh("button",{type:"button",className:"btn btn-ghost btn-sm",onClick:function(){setF(function(o){var n=Object.assign({},o);n.areas=o.areas.concat([{nombre:"",liderUid:"",liderNombre:""}]);return n;});}},"+ Agregar área"),
+      p.inicial?eh("div",{className:"campo-hint"},"Si ya hay respuestas, no cambies el nombre de las áreas: las respuestas quedan asociadas a ese nombre."):null
+    )
+  );
+}
+
+function PagEncuestas(){
+  var re=useCol("el_encuestas"),rr=useCol("el_encuestas_resp"),rem=useCol("el_empresas"),ru=useCol("el_usuarios");
+  var crud=useCRUD("el_encuestas");
+  var sm=_useState(false),modal=sm[0],setModal=sm[1];
+  var se=_useState(null),edit=se[0],setEdit=se[1];
+  var sd=_useState(null),del=sd[0],setDel=sd[1];
+  var sv=_useState(null),verId=sv[0],setVerId=sv[1];
+  var sc=_useState(""),copiado=sc[0],setCopiado=sc[1];
+  if(!re.listo)return eh(Spin,null);
+  var ver=null;re.docs.forEach(function(x){if(x.id===verId)ver=x;});
+  if(ver)return eh(EncResultados,{enc:ver,onVolver:function(){setVerId(null);}});
+  function nomE(id){var n="—";rem.docs.forEach(function(e){if(e.id===id)n=e.nombre;});return n;}
+  function copiar(id){
+    var url=encUrl(id);
+    function listo(){setCopiado(id);setTimeout(function(){setCopiado("");},2500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(listo).catch(function(){window.prompt("Copia el enlace:",url);});}
+    else{window.prompt("Copia el enlace:",url);}
+  }
+  function eliminar(id){
+    return db.collection("el_encuestas_resp").where("encuestaId","==",id).get().then(function(s){
+      var b=db.batch();s.docs.forEach(function(d){b.delete(d.ref);});b.delete(db.collection("el_encuestas").doc(id));return b.commit();
+    });
+  }
+  var lista=re.docs.slice().sort(function(a,b){return (b.creadoEn&&b.creadoEn.seconds||0)-(a.creadoEn&&a.creadoEn.seconds||0);});
+  return eh("div",null,
+    eh("style",null,ENC_CSS),
+    eh("div",{className:"topbar"},
+      eh("div",null,eh("div",{className:"page-title"},"Encuestas de equipo"),eh("div",{className:"page-sub"},"Las responden los colaboradores de cada líder, sin iniciar sesión")),
+      eh("button",{className:"btn btn-primary",onClick:function(){setEdit(null);setModal(true);}},"+ Nueva encuesta")
+    ),
+    lista.length===0?eh("div",{className:"tarjeta"},eh("div",{className:"vacio"},"Crea tu primera encuesta")):
+    lista.map(function(x){
+      var n=rr.docs.filter(function(r){return r.encuestaId===x.id;}).length;
+      return eh("div",{key:x.id,className:"tarjeta"},
+        eh("div",{style:{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"flex-start"}},
+          eh("div",null,
+            eh("div",{style:{fontSize:17,fontWeight:600}},x.titulo),
+            eh("div",{style:{fontSize:13,color:"var(--gris)",marginTop:3}},nomE(x.empresaId)+" · "+(x.areas||[]).length+" área(s) · "+n+" respuesta(s)")
+          ),
+          eh("span",{className:"badge "+(x.activa?"badge-verde":"badge-gris")},x.activa?"Abierta":"Cerrada")
+        ),
+        eh("div",{style:{display:"flex",gap:8,margin:"12px 0",alignItems:"center"}},
+          eh("input",{className:"enc-link",readOnly:true,value:encUrl(x.id),onFocus:function(e){e.target.select();}}),
+          eh("button",{className:"btn btn-primary btn-sm",onClick:function(){copiar(x.id);}},copiado===x.id?"✓ Copiado":"Copiar enlace")
+        ),
+        eh("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+          eh("button",{className:"btn btn-primary btn-sm",onClick:function(){setVerId(x.id);}},"📊 Ver resultados"),
+          eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){db.collection("el_encuestas").doc(x.id).update({activa:!x.activa});}},x.activa?"Cerrar encuesta":"Reabrir encuesta"),
+          eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){setEdit(x);setModal(true);}},"Editar"),
+          eh("button",{className:"btn btn-secondary btn-sm",onClick:function(){setDel(x.id);}},"Eliminar")
+        )
+      );
+    }),
+    modal?eh(FormEncuesta,{inicial:edit,crud:crud,empresas:rem.docs,usuarios:ru.docs,onClose:function(){setModal(false);setEdit(null);}}):null,
+    del?eh(Confirmar,{msg:"¿Eliminar esta encuesta y todas sus respuestas? Esta acción no se puede deshacer.",onOk:function(){eliminar(del).then(function(){setDel(null);});},onCancel:function(){setDel(null);}}):null
+  );
+}
+/* ===================== fin modulo ENCUESTAS ===================== */
+
 function App(){
   var su=_useState(null),usuario=su[0],setUsuario=su[1];
   var si=_useState(true),ini=si[0],setIni=si[1];
@@ -4235,6 +4695,7 @@ function App(){
     if(pag==="notas-coach")return React.createElement(PagNotasCoach,{usuario:usuario});
     if(pag==="seguimiento")return React.createElement(PagSeguimiento,{usuario:usuario});
     if(pag==="compromisos-coach")return React.createElement(PagCompromisosCoach,{usuario:usuario});
+    if(pag==="encuestas"&&r==="admin")return React.createElement(PagEncuestas,null);
     if(pag==="mis-sesiones")return React.createElement(PagMisSesiones,{usuario:usuario});
     if(pag==="mis-habitos")return React.createElement(PagMisHabitos,{usuario:usuario});
     if(pag==="mi-grupo")return React.createElement(PagMiGrupo,{usuario:usuario});
@@ -4254,7 +4715,8 @@ function App(){
   );
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App,null));
+var _encId=encIdDeUrl();
+ReactDOM.createRoot(document.getElementById("root")).render(_encId?React.createElement(EncuestaPublica,{id:_encId}):React.createElement(App,null));
 
 </script>
 </body>
