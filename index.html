@@ -4210,7 +4210,7 @@ var eh=React.createElement;
 var ENC_OP_FREC=["Nunca","Pocas veces","Casi siempre","Siempre"];
 var ENC_OP_CAMBIO=["Empeoró","Sigue igual","Mejoró un poco","Mejoró bastante"];
 var ENC_AREAS_BASE=["Talento Humano","Auditoría","Contabilidad","Cartera","Crédito","T.I.","Mercadeo"];
-var ENC_INTRO_BASE="En mayo nos contaste cómo vivías el liderazgo y el ambiente de tu equipo. Hoy queremos saber qué ha cambiado. La encuesta es anónima, toma unos 10 minutos y los resultados se presentan agrupados.\n\nCuando preguntemos por \"tu líder\", piensa en tu jefe inmediato: el director o directora de tu área.";
+var ENC_INTRO_BASE="Queremos saber cómo vives hoy el liderazgo y el ambiente de tu equipo, y qué has notado en los últimos meses. No hay respuestas correctas: cuéntanos lo que ves. La encuesta es anónima, toma unos 10 minutos y los resultados se presentan agrupados.\n\nCuando preguntemos por \"tu líder\", piensa en tu jefe inmediato: el director o directora de tu área.";
 
 function encPlantillaCierre(){
   var pr=[];
@@ -4249,15 +4249,15 @@ function encPlantillaCierre(){
   add("C","","hechos",["No hay metas visibles","Existen pero no se revisan","Se revisan de vez en cuando","Se revisan cada mes"],2,["¿Tu equipo tiene metas visibles que se revisan?"]);
   add("C","","hechos",["No he notado cambios","Algunos cambios","Cambios claros"],1,["En los últimos meses, ¿has notado que tu líder hace algo distinto en la forma de dirigir al equipo?"]);
   return {
-    previa:{texto:"¿Respondiste la encuesta de mayo?",opciones:["Sí","No","No recuerdo"]},
+    previa:{texto:"¿Hace cuánto trabajas en esta área?",opciones:["Menos de 6 meses","6 meses o más"]},
     bloques:[
       {id:"A",titulo:"A. Cómo estamos hoy",instr:"Indica con qué frecuencia ocurre cada situación."},
-      {id:"B",titulo:"B. Qué ha cambiado desde mayo",instr:"Para cada aspecto, indica cómo está hoy frente a mayo."},
+      {id:"B",titulo:"B. Qué has notado en los últimos meses",instr:"Para cada aspecto, indica cómo lo has visto en los últimos meses."},
       {id:"C",titulo:"C. Lo que pasó en los últimos meses",instr:""}
     ],
     preguntas:pr,
     abiertas:[
-      {id:"O1",texto:"¿Cuál es el cambio más importante que has notado en tu líder o en tu equipo desde mayo? Cuéntanos un ejemplo."},
+      {id:"O1",texto:"¿Cuál es el cambio más importante que has notado en tu líder o en tu equipo en los últimos meses? Cuéntanos un ejemplo."},
       {id:"O2",texto:"¿Qué sigue pendiente o qué cambiarías hoy en tu equipo o en la forma como te lideran?"},
       {id:"O3",texto:"¿Qué está haciendo bien tu líder que debería mantener?"}
     ]
@@ -4291,13 +4291,23 @@ var ENC_CSS=".enc-pub{min-height:100vh;background:var(--crema)}"+
 ".enc-ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}"+
 ".enc-cita{background:var(--crema);border-left:3px solid var(--verde-cl);border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}"+
 ".enc-link{flex:1;min-width:0;border:1px solid var(--gris-cl);border-radius:8px;padding:7px 10px;font-size:12px;color:var(--gris);background:var(--crema)}"+
-"@media(max-width:768px){.enc-fila{grid-template-columns:1fr 54px}.enc-fila .enc-txt{grid-column:1 / -1}}"+
+".enc-in{width:100%;border:1.5px solid var(--gris-cl);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit;background:#fff;color:var(--carbon)}"+
+".enc-in:focus{outline:none;border-color:var(--verde-cl)}"+
+".enc-ed-q{border:1px solid var(--gris-cl);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--crema)}"+
+".enc-ed-det{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:10px 0 0 30px}"+
+"@media(max-width:768px){.enc-fila{grid-template-columns:1fr 54px}.enc-fila .enc-txt{grid-column:1 / -1}.enc-ed-det{grid-template-columns:1fr;margin-left:0}}"+
 "@media print{.no-print{display:none!important}.main{margin:0;padding:0}.sidebar{display:none}.menu-toggle{display:none}.tarjeta{break-inside:avoid}}";
 
 function encColores(n){
-  if(n===3)return [["#C2410C","#fff"],["#95D5B2","#1A1A1A"],["#2D6A4F","#fff"]];
-  return [["#C2410C","#fff"],["#FDBA74","#1A1A1A"],["#95D5B2","#1A1A1A"],["#2D6A4F","#fff"]];
+  var R=["#C2410C","#fff"],N=["#FDBA74","#1A1A1A"],G=["#D1D5DB","#1A1A1A"],V=["#95D5B2","#1A1A1A"],VV=["#2D6A4F","#fff"];
+  if(n<=2)return [R,VV];
+  if(n===3)return [R,V,VV];
+  if(n===4)return [R,N,V,VV];
+  if(n===5)return [R,N,G,V,VV];
+  var out=[R,N];for(var i=0;i<n-4;i++)out.push(G);out.push(V);out.push(VV);return out;
 }
+var ENC_DIMS=[["lider","Liderazgo"],["equipo","Equipo"],["gerencia","Gerencia"],["cambio","Percibe mejora"],["hechos","Sin indicador"]];
+function encNuevoId(pref){return pref+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36);}
 function encUrl(id){return window.location.origin+window.location.pathname+"?encuesta="+id;}
 function encIdDeUrl(){
   try{return new URLSearchParams(window.location.search).get("encuesta")||"";}catch(e){return "";}
@@ -4345,8 +4355,8 @@ function EncuestaPublica(p){
 
   var c=enc.cuestionario||encPlantillaCierre();
   var areas=enc.areas||[];
-  var total=c.preguntas.length+2;
-  var hechas=c.preguntas.filter(function(q){return typeof r[q.id]==="number";}).length+(area?1:0)+(previa!==null?1:0);
+  var total=c.preguntas.length+1+(c.previa?1:0);
+  var hechas=c.preguntas.filter(function(q){return typeof r[q.id]==="number";}).length+(area?1:0)+(c.previa&&previa!==null?1:0);
 
   function opciones(q,valor,onSel){
     return eh("div",{className:"enc-ops"},q.opciones.map(function(o,i){
@@ -4458,7 +4468,7 @@ function EncBarras(p){
   return eh("div",null,qs.map(function(q,i){
     var di=encDist(resps,q),col=encColores(q.opciones.length),fav=encPctFav(resps,[q]);
     return eh("div",{key:q.id,className:"enc-fila"},
-      eh("div",{className:"enc-txt"},(p.numerar?(i+1)+". ":"")+q.texto,
+      eh("div",{className:"enc-txt"},((p.inicio||0)+i+1)+". "+q.texto,
         p.leyendaPropia?eh("div",{className:"enc-ley",style:{margin:"6px 0 0"}},q.opciones.map(function(o,k){return eh("span",{key:k},eh("i",{style:{background:col[k][0]}}),o+" ("+di.d[k]+")");})):null),
       eh("div",{className:"enc-bar",title:q.opciones.map(function(o,k){return o+": "+di.d[k];}).join(" · ")},
         di.n===0?null:di.d.map(function(v,k){
@@ -4479,18 +4489,34 @@ function EncResultados(p){
   var enc=p.enc;
   var rr=useCol("el_encuestas_resp",[["encuestaId","==",enc.id]]);
   var sa=_useState(""),areaSel=sa[0],setAreaSel=sa[1];
+  var sp=_useState(""),prevSel=sp[0],setPrevSel=sp[1];
   if(!rr.listo)return eh(Spin,null);
   var c=enc.cuestionario||encPlantillaCierre();
   var todas=rr.docs,areas=enc.areas||[];
-  var resps=areaSel?todas.filter(function(x){return x.area===areaSel;}):todas;
-  var qL=c.preguntas.filter(function(q){return q.dim==="lider";});
-  var qE=c.preguntas.filter(function(q){return q.dim==="equipo";});
-  var qB=c.preguntas.filter(function(q){return q.dim==="cambio";});
-  var qC=c.preguntas.filter(function(q){return q.dim==="hechos";});
+  var base=prevSel===""?todas:todas.filter(function(x){return String(x.previa)===prevSel;});
+  var resps=areaSel?base.filter(function(x){return x.area===areaSel;}):base;
+  var dims=ENC_DIMS.filter(function(d){return d[0]!=="hechos";}).map(function(d){return {id:d[0],nombre:d[1],qs:c.preguntas.filter(function(q){return q.dim===d[0];})};}).filter(function(d){return d.qs.length>0;});
   function stat(v,label){return eh("div",{className:"stat-card"},eh("div",{className:"stat-num"},v===null?"—":v),eh("div",{className:"stat-label"},label));}
   function pct(v){return v===null?null:v+"%";}
   var liderSel="";areas.forEach(function(a){if(a.nombre===areaSel)liderSel=a.liderNombre||"";});
   var prevD=c.previa?c.previa.opciones.map(function(o,i){return o+": "+resps.filter(function(x){return x.previa===i;}).length;}).join(" · "):"";
+  var tarjetas=[];
+  c.bloques.forEach(function(b){
+    var grupos=[];
+    c.preguntas.filter(function(q){return q.bloque===b.id;}).forEach(function(q,i){
+      var g=grupos[grupos.length-1];
+      if(!g||g.sub!==(q.sub||"")){g={sub:q.sub||"",qs:[],ini:i};grupos.push(g);}
+      g.qs.push(q);
+    });
+    grupos.forEach(function(g,k){
+      var igual=g.qs.every(function(q){return q.opciones.join("|")===g.qs[0].opciones.join("|");});
+      tarjetas.push(eh("div",{key:b.id+"-"+k,className:"tarjeta"},
+        eh("div",{className:"tarjeta-titulo"},b.titulo+(g.sub?" — "+g.sub:"")),
+        igual?eh(EncLeyenda,{opciones:g.qs[0].opciones}):null,
+        eh(EncBarras,{preguntas:g.qs,resps:resps,inicio:g.ini,leyendaPropia:!igual})
+      ));
+    });
+  });
 
   return eh("div",null,
     eh("style",null,ENC_CSS),
@@ -4499,47 +4525,50 @@ function EncResultados(p){
       eh("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
         eh("button",{className:"btn btn-secondary",onClick:p.onVolver},"← Volver"),
         eh("button",{className:"btn btn-ghost",disabled:todas.length===0,onClick:function(){encExportarCSV(enc,c,resps);}},"Descargar Excel (CSV)"),
-        eh("button",{className:"btn btn-primary",onClick:function(){window.print();}},"🖨 Imprimir / PDF")
+        eh("button",{className:"btn btn-primary",onClick:function(){window.print();}},"\uD83D\uDDA8 Imprimir / PDF")
       )
     ),
     eh("div",{className:"tarjeta no-print"},
-      eh("div",{className:"campo",style:{marginBottom:0}},eh("label",null,"Ver resultados de"),
-        eh("select",{value:areaSel,onChange:function(e){setAreaSel(e.target.value);}},
-          eh("option",{value:""},"Todas las áreas"),
-          areas.map(function(a){return eh("option",{key:a.nombre,value:a.nombre},a.nombre+(a.liderNombre?" — "+a.liderNombre:""));})
-        )
+      eh("div",{className:"grid2"},
+        eh("div",{className:"campo",style:{marginBottom:0}},eh("label",null,"Ver resultados de"),
+          eh("select",{value:areaSel,onChange:function(e){setAreaSel(e.target.value);}},
+            eh("option",{value:""},"Todas las áreas"),
+            areas.map(function(a){return eh("option",{key:a.nombre,value:a.nombre},a.nombre+(a.liderNombre?" — "+a.liderNombre:""));})
+          )
+        ),
+        c.previa?eh("div",{className:"campo",style:{marginBottom:0}},eh("label",null,c.previa.texto),
+          eh("select",{value:prevSel,onChange:function(e){setPrevSel(e.target.value);}},
+            eh("option",{value:""},"Todos"),
+            c.previa.opciones.map(function(o,i){return eh("option",{key:i,value:String(i)},o);})
+          )
+        ):null
       )
     ),
     eh("div",{style:{margin:"4px 0 14px"}},
-      eh("div",{style:{fontFamily:"Georgia,serif",fontSize:20,color:"var(--verde)"}},enc.titulo+" · "+(areaSel||"Todas las áreas")),
-      eh("div",{style:{fontSize:13,color:"var(--gris)",marginTop:2}},(liderSel?"Líder: "+liderSel+" · ":"")+resps.length+" respuesta(s)"+(prevD?" · Encuesta anterior — "+prevD:""))
+      eh("div",{style:{fontFamily:"Georgia,serif",fontSize:20,color:"var(--verde)"}},enc.titulo+" · "+(areaSel||"Todas las áreas")+(prevSel!==""&&c.previa?" · "+c.previa.opciones[Number(prevSel)]:"")),
+      eh("div",{style:{fontSize:13,color:"var(--gris)",marginTop:2}},(liderSel?"Líder: "+liderSel+" · ":"")+resps.length+" respuesta(s)"+(prevD&&prevSel===""?" · "+prevD:""))
     ),
     todas.length===0?eh("div",{className:"tarjeta"},eh("div",{className:"vacio"},"Aún no hay respuestas. Comparte el enlace con los equipos.")):
     eh("div",null,
       eh("div",{className:"stats-grid"},
         stat(resps.length,"Respuestas"),
-        stat(pct(encPctFav(resps,qL)),"Liderazgo (favorable)"),
-        stat(pct(encPctFav(resps,qE)),"Equipo (favorable)"),
-        stat(pct(encPctFav(resps,qB)),"Percibe mejora")
+        dims.map(function(d){return eh(React.Fragment,{key:d.id},stat(pct(encPctFav(resps,d.qs)),d.id==="cambio"?d.nombre:d.nombre+" (favorable)"));})
       ),
-      eh("div",{style:{fontSize:12,color:"var(--gris)",margin:"-4px 0 16px",lineHeight:1.5}},"Favorable = respuestas \"Casi siempre\" o \"Siempre\". Percibe mejora = \"Mejoró un poco\" o \"Mejoró bastante\". El porcentaje a la derecha de cada pregunta es su resultado favorable."),
+      eh("div",{style:{fontSize:12,color:"var(--gris)",margin:"-4px 0 16px",lineHeight:1.5}},"Favorable = porcentaje de respuestas en las opciones positivas de cada pregunta (por ejemplo \"Casi siempre\" o \"Siempre\"; \"Mejoró un poco\" o \"Mejoró bastante\"). El porcentaje a la derecha de cada pregunta es su resultado favorable."),
       areaSel?null:eh("div",{className:"tarjeta"},
         eh("div",{className:"tarjeta-titulo"},"Comparativo por área y líder"),
         eh("div",{style:{overflowX:"auto"}},eh("table",{className:"tabla"},
-          eh("thead",null,eh("tr",null,eh("th",null,"Área"),eh("th",null,"Líder"),eh("th",null,"Respuestas"),eh("th",null,"Liderazgo"),eh("th",null,"Equipo"),eh("th",null,"Mejora"))),
+          eh("thead",null,eh("tr",null,eh("th",null,"Área"),eh("th",null,"Líder"),eh("th",null,"Respuestas"),dims.map(function(d){return eh("th",{key:d.id},d.id==="cambio"?"Mejora":d.nombre);}))),
           eh("tbody",null,areas.map(function(a){
-            var ra=todas.filter(function(x){return x.area===a.nombre;});
+            var ra=base.filter(function(x){return x.area===a.nombre;});
             return eh("tr",{key:a.nombre,style:{cursor:"pointer"},onClick:function(){setAreaSel(a.nombre);}},
               eh("td",null,eh("strong",null,a.nombre)),eh("td",null,a.liderNombre||"—"),eh("td",null,ra.length),
-              eh("td",null,encBadge(encPctFav(ra,qL))),eh("td",null,encBadge(encPctFav(ra,qE))),eh("td",null,encBadge(encPctFav(ra,qB))));
+              dims.map(function(d){return eh("td",{key:d.id},encBadge(encPctFav(ra,d.qs)));}));
           }))
         ))
       ),
-      resps.length===0?eh("div",{className:"tarjeta"},eh("div",{className:"vacio"},"Esta área aún no tiene respuestas.")):eh("div",null,
-        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"A. Cómo estamos hoy — Sobre el líder"),eh(EncLeyenda,{opciones:ENC_OP_FREC}),eh(EncBarras,{preguntas:qL,resps:resps,numerar:true})),
-        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"A. Cómo estamos hoy — Sobre el equipo"),eh(EncLeyenda,{opciones:ENC_OP_FREC}),eh(EncBarras,{preguntas:qE,resps:resps,numerar:true})),
-        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"B. Qué ha cambiado desde mayo"),eh(EncLeyenda,{opciones:ENC_OP_CAMBIO}),eh(EncBarras,{preguntas:qB,resps:resps,numerar:true})),
-        eh("div",{className:"tarjeta"},eh("div",{className:"tarjeta-titulo"},"C. Lo que pasó en los últimos meses"),eh(EncBarras,{preguntas:qC,resps:resps,numerar:true,leyendaPropia:true})),
+      resps.length===0?eh("div",{className:"tarjeta"},eh("div",{className:"vacio"},"No hay respuestas con este filtro.")):eh("div",null,
+        tarjetas,
         c.abiertas.map(function(q){
           var txt=resps.filter(function(x){return x.ab&&x.ab[q.id];});
           return eh("div",{key:q.id,className:"tarjeta"},
@@ -4551,6 +4580,137 @@ function EncResultados(p){
         })
       )
     )
+  );
+}
+
+/* ---------- Editor del cuestionario (solo coach) ---------- */
+function encAModelo(c){
+  return {
+    previa:{texto:c.previa?c.previa.texto:"",opTxt:c.previa?c.previa.opciones.join(" / "):""},
+    bloques:c.bloques.map(function(b){return {id:b.id,titulo:b.titulo||"",instr:b.instr||""};}),
+    preguntas:c.preguntas.map(function(q){return {id:q.id,bloque:q.bloque,sub:q.sub||"",dim:q.dim||"hechos",texto:q.texto||"",opTxt:q.opciones.join(" / "),fav:q.fav};}),
+    abiertas:c.abiertas.map(function(q){return {id:q.id,texto:q.texto||""};})
+  };
+}
+function encOps(t){return (t||"").split("/").map(function(x){return x.trim();}).filter(function(x){return x;});}
+
+function EditorCuestionario(p){
+  var enc=p.enc;
+  var s=_useState(function(){return encAModelo(enc.cuestionario||encPlantillaCierre());}),m=s[0],setM=s[1];
+  var se=_useState(""),err=se[0],setErr=se[1];
+  var sb=_useState(false),busy=sb[0],setBusy=sb[1];
+  var sc=_useState(false),confBase=sc[0],setConfBase=sc[1];
+  function mut(fn){setM(function(o){var n={previa:Object.assign({},o.previa),bloques:o.bloques.slice(),preguntas:o.preguntas.slice(),abiertas:o.abiertas.slice()};fn(n);return n;});}
+  function updP(id,ch){mut(function(n){n.preguntas=n.preguntas.map(function(q){return q.id===id?Object.assign({},q,ch):q;});});}
+  function updB(id,ch){mut(function(n){n.bloques=n.bloques.map(function(b){return b.id===id?Object.assign({},b,ch):b;});});}
+  function updA(id,t){mut(function(n){n.abiertas=n.abiertas.map(function(q){return q.id===id?{id:id,texto:t}:q;});});}
+  function moverP(id,dir){mut(function(n){
+    var i=-1;n.preguntas.forEach(function(q,k){if(q.id===id)i=k;});if(i<0)return;
+    var j=i+dir;while(j>=0&&j<n.preguntas.length&&n.preguntas[j].bloque!==n.preguntas[i].bloque)j+=dir;
+    if(j<0||j>=n.preguntas.length)return;
+    var t=n.preguntas[i];n.preguntas[i]=n.preguntas[j];n.preguntas[j]=t;
+  });}
+  function addP(bid){mut(function(n){
+    var ult=null,pos=-1;n.preguntas.forEach(function(q,k){if(q.bloque===bid){ult=q;pos=k;}});
+    var nueva={id:encNuevoId("P"),bloque:bid,sub:ult?ult.sub:"",dim:ult?ult.dim:"hechos",texto:"",opTxt:ult?ult.opTxt:ENC_OP_FREC.join(" / "),fav:ult?ult.fav:2};
+    if(pos<0)n.preguntas.push(nueva);else n.preguntas.splice(pos+1,0,nueva);
+  });}
+  function addB(){mut(function(n){n.bloques.push({id:encNuevoId("S"),titulo:"",instr:""});});}
+  function guardar(){
+    setErr("");
+    var falla="";
+    var prevOps=encOps(m.previa.opTxt);
+    var c={bloques:[],preguntas:[],abiertas:[]};
+    if(m.previa.texto.trim()){
+      if(prevOps.length<2)falla="La pregunta de datos necesita al menos 2 opciones separadas por /";
+      c.previa={texto:m.previa.texto.trim(),opciones:prevOps};
+    }
+    m.bloques.forEach(function(b,i){
+      var tiene=m.preguntas.some(function(q){return q.bloque===b.id;});
+      if(!tiene)return;
+      if(!b.titulo.trim()&&!falla)falla="La sección "+(i+1)+" no tiene título";
+      c.bloques.push({id:b.id,titulo:b.titulo.trim(),instr:b.instr.trim()});
+      m.preguntas.filter(function(q){return q.bloque===b.id;}).forEach(function(q,k){
+        var ops=encOps(q.opTxt);
+        if(!q.texto.trim()&&!falla)falla="Hay una pregunta sin texto en \""+(b.titulo||"sección "+(i+1))+"\" (pregunta "+(k+1)+")";
+        if(ops.length<2&&!falla)falla="La pregunta "+(k+1)+" de \""+b.titulo+"\" necesita al menos 2 opciones separadas por /";
+        c.preguntas.push({id:q.id,bloque:q.bloque,sub:q.sub.trim(),dim:q.dim,texto:q.texto.trim(),opciones:ops,fav:Math.max(1,Math.min(Number(q.fav)||1,ops.length-1))});
+      });
+    });
+    m.abiertas.forEach(function(q){if(q.texto.trim())c.abiertas.push({id:q.id,texto:q.texto.trim()});});
+    if(!falla&&c.preguntas.length===0)falla="El cuestionario debe tener al menos una pregunta";
+    if(falla){setErr(falla);window.scrollTo(0,0);return;}
+    setBusy(true);
+    db.collection("el_encuestas").doc(enc.id).update({cuestionario:c}).then(p.onVolver).catch(function(e){setErr(e.message);setBusy(false);window.scrollTo(0,0);});
+  }
+  var chico={fontSize:11,color:"var(--gris)",display:"block",marginBottom:3,textTransform:"uppercase",letterSpacing:.5};
+  return eh("div",null,
+    eh("style",null,ENC_CSS),
+    eh("div",{className:"topbar"},
+      eh("div",null,eh("div",{className:"page-title"},"Editar cuestionario"),eh("div",{className:"page-sub"},enc.titulo)),
+      eh("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
+        eh("button",{className:"btn btn-secondary",onClick:p.onVolver},"← Volver sin guardar"),
+        eh("button",{className:"btn btn-ghost",onClick:function(){setConfBase(true);}},"Cargar cuestionario base"),
+        eh("button",{className:"btn btn-primary",disabled:busy,onClick:guardar},busy?"Guardando...":"Guardar cuestionario")
+      )
+    ),
+    eh(Msg,{txt:err}),
+    p.nResp>0?eh("div",{className:"alerta alerta-info"},"Esta encuesta ya tiene "+p.nResp+" respuesta(s). Puedes corregir la redacción, pero no cambies ni reordenes las opciones de respuesta ni elimines preguntas: los resultados ya recibidos quedarían mal interpretados."):null,
+    eh("div",{className:"tarjeta"},
+      eh("div",{className:"tarjeta-titulo"},"Datos"),
+      eh("div",{style:{fontSize:13,color:"var(--gris)",marginBottom:10}},"La primera pregunta siempre es \"¿A qué área perteneces?\" (las áreas se cambian en Editar). Esta es la segunda; déjala vacía si no la necesitas."),
+      eh("div",{className:"grid2"},
+        eh("div",null,eh("label",{style:chico},"Pregunta"),eh("input",{className:"enc-in",value:m.previa.texto,onChange:function(e){var v=e.target.value;mut(function(n){n.previa.texto=v;});}})),
+        eh("div",null,eh("label",{style:chico},"Opciones (separadas por /)"),eh("input",{className:"enc-in",value:m.previa.opTxt,onChange:function(e){var v=e.target.value;mut(function(n){n.previa.opTxt=v;});}}))
+      )
+    ),
+    m.bloques.map(function(b,bi){
+      var qs=m.preguntas.filter(function(q){return q.bloque===b.id;});
+      return eh("div",{key:b.id,className:"tarjeta"},
+        eh("div",{style:{display:"flex",gap:8,alignItems:"flex-end",marginBottom:8}},
+          eh("div",{style:{flex:1,minWidth:0}},eh("label",{style:chico},"Título de la sección"),eh("input",{className:"enc-in",style:{fontWeight:600},value:b.titulo,placeholder:"Ej.: D. Sobre la gerencia",onChange:function(e){updB(b.id,{titulo:e.target.value});}})),
+          qs.length===0?eh("button",{className:"btn btn-secondary btn-sm",onClick:function(){mut(function(n){n.bloques=n.bloques.filter(function(x){return x.id!==b.id;});});}},"Quitar sección"):null
+        ),
+        eh("label",{style:chico},"Instrucción (opcional)"),
+        eh("input",{className:"enc-in",style:{marginBottom:14},value:b.instr,onChange:function(e){updB(b.id,{instr:e.target.value});}}),
+        qs.map(function(q,k){
+          var ops=encOps(q.opTxt);
+          return eh("div",{key:q.id,className:"enc-ed-q"},
+            eh("div",{style:{display:"flex",gap:6,alignItems:"flex-start"}},
+              eh("span",{style:{fontWeight:700,color:"var(--verde)",paddingTop:8,minWidth:24}},(k+1)+"."),
+              eh("textarea",{className:"enc-in",rows:2,style:{flex:1,minWidth:0,resize:"vertical"},value:q.texto,placeholder:"Texto de la pregunta",onChange:function(e){updP(q.id,{texto:e.target.value});}}),
+              eh("button",{className:"btn btn-ghost btn-sm",title:"Subir",disabled:k===0,onClick:function(){moverP(q.id,-1);}},"↑"),
+              eh("button",{className:"btn btn-ghost btn-sm",title:"Bajar",disabled:k===qs.length-1,onClick:function(){moverP(q.id,1);}},"↓"),
+              eh("button",{className:"btn btn-secondary btn-sm",title:"Eliminar pregunta",onClick:function(){mut(function(n){n.preguntas=n.preguntas.filter(function(x){return x.id!==q.id;});});}},"✕")
+            ),
+            eh("div",{className:"enc-ed-det"},
+              eh("div",{style:{gridColumn:"1 / -1"}},eh("label",{style:chico},"Opciones de respuesta (separadas por /, de la menos a la más favorable)"),eh("input",{className:"enc-in",value:q.opTxt,onChange:function(e){updP(q.id,{opTxt:e.target.value});}})),
+              eh("div",null,eh("label",{style:chico},"Cuenta como favorable desde"),
+                eh("select",{className:"enc-in",value:String(Math.max(1,Math.min(q.fav,Math.max(1,ops.length-1)))),onChange:function(e){updP(q.id,{fav:Number(e.target.value)});}},
+                  ops.length<2?eh("option",{value:"1"},"—"):ops.slice(1).map(function(o,i){return eh("option",{key:i,value:String(i+1)},o);}))),
+              eh("div",null,eh("label",{style:chico},"Indicador del tablero"),
+                eh("select",{className:"enc-in",value:q.dim,onChange:function(e){updP(q.id,{dim:e.target.value});}},ENC_DIMS.map(function(d){return eh("option",{key:d[0],value:d[0]},d[1]);}))),
+              eh("div",null,eh("label",{style:chico},"Subtítulo del grupo (opcional)"),eh("input",{className:"enc-in",value:q.sub,placeholder:"Ej.: Sobre tu líder",onChange:function(e){updP(q.id,{sub:e.target.value});}}))
+            )
+          );
+        }),
+        eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){addP(b.id);}},"+ Agregar pregunta en esta sección")
+      );
+    }),
+    eh("button",{className:"btn btn-ghost",style:{marginBottom:20},onClick:addB},"+ Agregar sección"),
+    eh("div",{className:"tarjeta"},
+      eh("div",{className:"tarjeta-titulo"},"Preguntas abiertas"),
+      m.abiertas.map(function(q,k){
+        return eh("div",{key:q.id,style:{display:"flex",gap:6,alignItems:"flex-start",marginBottom:8}},
+          eh("span",{style:{fontWeight:700,color:"var(--verde)",paddingTop:8,minWidth:24}},(k+1)+"."),
+          eh("textarea",{className:"enc-in",rows:2,style:{flex:1,minWidth:0,resize:"vertical"},value:q.texto,onChange:function(e){updA(q.id,e.target.value);}}),
+          eh("button",{className:"btn btn-secondary btn-sm",title:"Eliminar",onClick:function(){mut(function(n){n.abiertas=n.abiertas.filter(function(x){return x.id!==q.id;});});}},"✕")
+        );
+      }),
+      eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){mut(function(n){n.abiertas.push({id:encNuevoId("O"),texto:""});});}},"+ Agregar pregunta abierta")
+    ),
+    eh("div",{style:{display:"flex",justifyContent:"flex-end",marginBottom:20}},eh("button",{className:"btn btn-primary",disabled:busy,onClick:guardar},busy?"Guardando...":"Guardar cuestionario")),
+    confBase?eh(Confirmar,{msg:"¿Reemplazar lo que ves en pantalla por el cuestionario base? No se guarda hasta que pulses Guardar cuestionario.",onOk:function(){setM(encAModelo(encPlantillaCierre()));setConfBase(false);},onCancel:function(){setConfBase(false);}}):null
   );
 }
 
@@ -4608,10 +4768,13 @@ function PagEncuestas(){
   var se=_useState(null),edit=se[0],setEdit=se[1];
   var sd=_useState(null),del=sd[0],setDel=sd[1];
   var sv=_useState(null),verId=sv[0],setVerId=sv[1];
+  var sq=_useState(null),cuestId=sq[0],setCuestId=sq[1];
   var sc=_useState(""),copiado=sc[0],setCopiado=sc[1];
   if(!re.listo)return eh(Spin,null);
   var ver=null;re.docs.forEach(function(x){if(x.id===verId)ver=x;});
   if(ver)return eh(EncResultados,{enc:ver,onVolver:function(){setVerId(null);}});
+  var edC=null;re.docs.forEach(function(x){if(x.id===cuestId)edC=x;});
+  if(edC)return eh(EditorCuestionario,{enc:edC,nResp:rr.docs.filter(function(r){return r.encuestaId===edC.id;}).length,onVolver:function(){setCuestId(null);window.scrollTo(0,0);}});
   function nomE(id){var n="—";rem.docs.forEach(function(e){if(e.id===id)n=e.nombre;});return n;}
   function copiar(id){
     var url=encUrl(id);
@@ -4649,7 +4812,8 @@ function PagEncuestas(){
         eh("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},
           eh("button",{className:"btn btn-primary btn-sm",onClick:function(){setVerId(x.id);}},"📊 Ver resultados"),
           eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){db.collection("el_encuestas").doc(x.id).update({activa:!x.activa});}},x.activa?"Cerrar encuesta":"Reabrir encuesta"),
-          eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){setEdit(x);setModal(true);}},"Editar"),
+          eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){setCuestId(x.id);}},"Editar cuestionario"),
+          eh("button",{className:"btn btn-ghost btn-sm",onClick:function(){setEdit(x);setModal(true);}},"Editar datos y áreas"),
           eh("button",{className:"btn btn-secondary btn-sm",onClick:function(){setDel(x.id);}},"Eliminar")
         )
       );
